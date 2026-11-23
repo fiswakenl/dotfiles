@@ -14,14 +14,16 @@ mkdir -p "$agents" "$state" "$HOME/Library/Logs"
 mkdir -p "$HOME/.local/libexec"
 watch_src="$HOME/.local/share/tunnels/network-watch.swift"
 watch_bin="$HOME/.local/libexec/tunnel-network-watch"
+watch_rebuilt=no
 if [ ! -x "$watch_bin" ] || [ "$watch_src" -nt "$watch_bin" ]; then
     /usr/bin/xcrun swiftc -O "$watch_src" -o "$watch_bin.new"
     mv "$watch_bin.new" "$watch_bin"
+    watch_rebuilt=yes
 fi
 
 put() {  # $1 — имя, plist — со входа
     f="$agents/$1.plist"; tmp=$(mktemp); cat > "$tmp"; touch "$state/$1"
-    if cmp -s "$tmp" "$f" && launchctl print "gui/$uid/$1" >/dev/null 2>&1; then rm "$tmp"; return; fi
+    if [ "$1:$watch_rebuilt" != "tunnel-network-watch:yes" ] && cmp -s "$tmp" "$f" && launchctl print "gui/$uid/$1" >/dev/null 2>&1; then rm "$tmp"; return; fi
     launchctl bootout "gui/$uid/$1" 2>/dev/null || true
     mv "$tmp" "$f" && launchctl bootstrap "gui/$uid" "$f" && echo "  $1 загружен"
 }

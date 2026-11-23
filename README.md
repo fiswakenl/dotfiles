@@ -53,7 +53,7 @@ Swift нужен при установке/обновлении watcher, раб�
 Применить изменения локально:
 
 ```sh
-chezmoi --no-pager apply --force ~/.local/bin/tunnels ~/.local/share/tunnels/network-watch.swift
+chezmoi --no-pager apply --parent-dirs --force ~/.local/bin/tunnels ~/.local/share/tunnels/network-watch.swift
 chezmoi --no-pager apply --include scripts
 ```
 

@@ -15,7 +15,6 @@ services:
     run: exec /usr/bin/ssh -NT -o BatchMode=yes -o ServerAliveCountMax=2 -o ConnectionAttempts=1 -o ExitOnForwardFailure=yes -o ServerAliveInterval=3 -o ConnectTimeout=10 -L 127.0.0.1:1080:127.0.0.1:1080 dnk
     network: true
     throttle: 2
-    # run: . $HOME/.config/proxy.env; exec gost -L http://127.0.0.1:1080 -F "$PAID_PROXY"
     always: true
   tunnel-mtg:
     run: exec /usr/bin/ssh -NT -o BatchMode=yes -o ServerAliveCountMax=2 -o ConnectionAttempts=1 -o ExitOnForwardFailure=yes -o ServerAliveInterval=3 -o ConnectTimeout=10 -L 127.0.0.1:8444:127.0.0.1:8444 dnk

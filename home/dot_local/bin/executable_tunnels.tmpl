@@ -18,7 +18,7 @@ case "${1:-status}" in
     status)
         for label in $labels; do
             echo "--- $label ---"
-            /bin/launchctl print "$domain/$label" | /usr/bin/awk '/state =|pid =|last exit code =/ {print}'
+            /bin/launchctl print "$domain/$label" | /usr/bin/awk '/^\t(state|pid|last exit code) =/ {print}'
         done
         echo 'Logs: ~/Library/Logs/<service>.log; this shows processes, not end-to-end connectivity.'
         ;;
