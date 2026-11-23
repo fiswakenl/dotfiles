@@ -1,12 +1,23 @@
 #!/bin/sh
+set -eu
 # Службы из .chezmoidata/services.yaml → ~/Library/LaunchAgents/<имя>.plist. launchd не любит ссылки — plist копии.
 # Загружает новые и изменённые, выгружает и удаляет убранные из списка (их имена помнит ~/.local/state/dotfiles/services).
 # Поля службы: run — команда (sh -c, PATH с ~/.local/bin и Homebrew; exec — чтобы порт достался самой службе);
 # port — launchd держит 127.0.0.1:port и будит службу первым обращением, без port — запуск при входе; always — поднимать упавшую;
 # env — переменные; dir — рабочая папка. Лог — ~/Library/Logs/<имя>.log.
+# watcher: {{ include "dot_local/share/tunnels/network-watch.swift" | sha256sum }}
 # список: {{ .services | toJson | sha256sum }}
 agents="$HOME/Library/LaunchAgents"; state="$HOME/.local/state/dotfiles/services"; uid=$(id -u)
 mkdir -p "$agents" "$state" "$HOME/Library/Logs"
+
+# Compile only during deployment; the running watcher has no Swift/toolchain dependency.
+mkdir -p "$HOME/.local/libexec"
+watch_src="$HOME/.local/share/tunnels/network-watch.swift"
+watch_bin="$HOME/.local/libexec/tunnel-network-watch"
+if [ ! -x "$watch_bin" ] || [ "$watch_src" -nt "$watch_bin" ]; then
+    /usr/bin/xcrun swiftc -O "$watch_src" -o "$watch_bin.new"
+    mv "$watch_bin.new" "$watch_bin"
+fi
 
 put() {  # $1 — имя, plist — со входа
     f="$agents/$1.plist"; tmp=$(mktemp); cat > "$tmp"; touch "$state/$1"
@@ -41,7 +52,7 @@ put {{ $name }} <<'PLIST'
 {{- end }}
 {{- if (get $s "always") }}
   <key>KeepAlive</key><true/>
-  <key>ThrottleInterval</key><integer>15</integer>
+  <key>ThrottleInterval</key><integer>{{ get $s "throttle" | default 15 }}</integer>
 {{- end }}
   <key>StandardOutPath</key><string>{{ $.chezmoi.homeDir }}/Library/Logs/{{ $name }}.log</string>
   <key>StandardErrorPath</key><string>{{ $.chezmoi.homeDir }}/Library/Logs/{{ $name }}.log</string>

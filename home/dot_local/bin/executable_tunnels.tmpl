@@ -1,0 +1,26 @@
+#!/bin/sh
+# Generated from services.yaml; works locally without proxy or AI access.
+set -eu
+labels='{{ range $name, $s := .services }}{{ if (get $s "network") }}{{ $name }} {{ end }}{{ end }}'
+domain="gui/$(id -u)"
+case "${1:-status}" in
+    restart)
+        failed=0
+        for label in $labels; do
+            if /bin/launchctl kickstart -k "$domain/$label"; then
+                echo "$label: restarted"
+            else
+                failed=1
+            fi
+        done
+        exit "$failed"
+        ;;
+    status)
+        for label in $labels; do
+            echo "--- $label ---"
+            /bin/launchctl print "$domain/$label" | /usr/bin/awk '/state =|pid =|last exit code =/ {print}'
+        done
+        echo 'Logs: ~/Library/Logs/<service>.log; this shows processes, not end-to-end connectivity.'
+        ;;
+    *) echo 'Usage: tunnels [status|restart]' >&2; exit 2 ;;
+esac

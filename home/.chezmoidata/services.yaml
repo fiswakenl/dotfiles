@@ -12,21 +12,44 @@ services:
       HF_HUB_OFFLINE: "1"
     always: true
   proxy:
-    run: exec ssh -NT -o ExitOnForwardFailure=yes -o ServerAliveInterval=5 -o ConnectTimeout=10 -L 127.0.0.1:1080:127.0.0.1:1080 dnk
+    run: exec /usr/bin/ssh -NT -o BatchMode=yes -o ServerAliveCountMax=2 -o ConnectionAttempts=1 -o ExitOnForwardFailure=yes -o ServerAliveInterval=3 -o ConnectTimeout=10 -L 127.0.0.1:1080:127.0.0.1:1080 dnk
+    network: true
+    throttle: 2
     # run: . $HOME/.config/proxy.env; exec gost -L http://127.0.0.1:1080 -F "$PAID_PROXY"
     always: true
   tunnel-mtg:
-    run: exec ssh -NT -o ExitOnForwardFailure=yes -o ServerAliveInterval=5 -o ConnectTimeout=10 -L 127.0.0.1:8444:127.0.0.1:8444 dnk
+    run: exec /usr/bin/ssh -NT -o BatchMode=yes -o ServerAliveCountMax=2 -o ConnectionAttempts=1 -o ExitOnForwardFailure=yes -o ServerAliveInterval=3 -o ConnectTimeout=10 -L 127.0.0.1:8444:127.0.0.1:8444 dnk
+    network: true
+    throttle: 2
+    always: true
+  tunnel-work-socks:
+    run: exec /usr/bin/ssh -NT -o BatchMode=yes -o ServerAliveCountMax=2 -o ConnectionAttempts=1 -F /dev/null -o ExitOnForwardFailure=yes -o ServerAliveInterval=3 -o ConnectTimeout=10 -L 127.0.0.1:1081:127.0.0.1:11080 ml4dbs@45.145.190.28
+    network: true
+    throttle: 2
+    always: true
+  proxy-work-http:
+    run: exec gost -L http://127.0.0.1:1082 -F socks5://127.0.0.1:1081
     always: true
   tunnel-kbju:
-    run: exec ssh -NT -o ExitOnForwardFailure=yes -o ServerAliveInterval=5 -o ConnectTimeout=10 -R 127.0.0.1:8782:127.0.0.1:2256 dnk
+    run: exec /usr/bin/ssh -NT -o BatchMode=yes -o ServerAliveCountMax=2 -o ConnectionAttempts=1 -o ExitOnForwardFailure=yes -o ServerAliveInterval=3 -o ConnectTimeout=10 -R 127.0.0.1:8782:127.0.0.1:2256 dnk
+    network: true
+    throttle: 2
     always: true
   tunnel-embed:   # bge-m3 и реранкер мака (sufler-embed :8771) → сервер 127.0.0.1:8771 — офлайн-конвейер sufler
-    run: exec ssh -NT -o ExitOnForwardFailure=yes -o ServerAliveInterval=5 -o ConnectTimeout=10 -R 127.0.0.1:8771:127.0.0.1:8771 dnk
+    run: exec /usr/bin/ssh -NT -o BatchMode=yes -o ServerAliveCountMax=2 -o ConnectionAttempts=1 -o ExitOnForwardFailure=yes -o ServerAliveInterval=3 -o ConnectTimeout=10 -R 127.0.0.1:8771:127.0.0.1:8771 dnk
+    network: true
+    throttle: 2
     always: true
   tunnel-ml4dbs:
-    run: exec ssh -NT -o ExitOnForwardFailure=yes -o ServerAliveInterval=5 -o ConnectTimeout=10 -R 127.0.0.1:2222:45.145.190.28:22 dev
+    run: exec /usr/bin/ssh -NT -o BatchMode=yes -o ServerAliveCountMax=2 -o ConnectionAttempts=1 -o ExitOnForwardFailure=yes -o ServerAliveInterval=3 -o ConnectTimeout=10 -R 127.0.0.1:2222:45.145.190.28:22 dev
+    network: true
+    throttle: 2
     always: true
   tunnel-mac:
-    run: exec ssh -NT -o ExitOnForwardFailure=yes -o ServerAliveInterval=5 -o ConnectTimeout=10 -R 127.0.0.1:2223:127.0.0.1:22 dev
+    run: exec /usr/bin/ssh -NT -o BatchMode=yes -o ServerAliveCountMax=2 -o ConnectionAttempts=1 -o ExitOnForwardFailure=yes -o ServerAliveInterval=3 -o ConnectTimeout=10 -R 127.0.0.1:2223:127.0.0.1:22 dev
+    network: true
+    throttle: 2
+    always: true
+  tunnel-network-watch:
+    run: exec "$HOME/.local/libexec/tunnel-network-watch"
     always: true
