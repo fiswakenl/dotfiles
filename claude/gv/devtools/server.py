@@ -19,7 +19,8 @@
 Ручки: GET /api/config — записи, варианты вопросов, форматы входа; GET /api/source?rec&from&to&kind — куски с паузами;
 POST /api/run {rec, from, to, kind, prompts: {turn, route, early}, input: {route, early: {pack, words}}} — прогон; POST /api/replay {rec, from, to} — звук заново через Deepgram;
 GET /api/audio — звук отрезка (WAV); GET/POST /api/labels — где на самом деле начинается новое сообщение (секунды от начала отрезка,
-размечаешь на странице; лежит рядом с записью: <запись>.labels.json). Время кусков везде — секунды от начала отрезка.
+размечаешь на странице; лежит рядом с записью: <запись>.labels.json);
+GET /api/live?rec&pos — хвост записи идущего запуска GV: события после смещения (вкладка «Вживую» опрашивает раз в треть секунды). Время кусков везде — секунды от начала отрезка.
 Варианты вопросов — prompts.json рядом ({вопрос: [варианты]}): правятся на странице и сохраняются туда (POST /api/prompts).
 """
 import asyncio
@@ -307,9 +308,32 @@ async def post_prompts(req):
     return web.json_response({"ok": True})
 
 
+QUIET = {"dg.speech_started", "decide.metrics", "turn.metrics", "turn.warm", "next", "overlay"}  # во «Вживую» не нужны
+
+
+async def live(req):
+    """Хвост самой свежей записи запуска: строки после pos. Запись сменилась (GV перезапущен) — с начала новой."""
+    files = sorted(TRACES.glob("*.jsonl"), key=lambda f: f.stat().st_mtime)
+    if not files:
+        return web.json_response({"rec": "", "pos": 0, "events": []})
+    f = files[-1]
+    pos = int(req.query.get("pos", 0)) if req.query.get("rec") == f.stem else 0
+    with f.open("rb") as h:
+        h.seek(pos)
+        data = h.read()
+    data = data[:data.rfind(b"\n") + 1]  # недописанная строка — в следующий раз
+    events = []
+    for line in data.decode().splitlines():
+        r = json.loads(line)
+        if r["ev"] not in QUIET:
+            r.pop("words", None)
+            events.append(r)
+    return web.json_response({"rec": f.stem, "pos": pos + len(data), "events": events})
+
+
 def main() -> None:
     app = web.Application()
-    app.add_routes([web.get("/api/config", config), web.get("/api/source", get_source), web.post("/api/run", post_run),
+    app.add_routes([web.get("/api/config", config), web.get("/api/live", live), web.get("/api/source", get_source), web.post("/api/run", post_run),
                     web.post("/api/replay", post_replay), web.post("/api/prompts", post_prompts), web.get("/api/audio", get_audio),
                     web.get("/api/labels", get_labels), web.post("/api/labels", post_labels)])
     if DIST.exists():

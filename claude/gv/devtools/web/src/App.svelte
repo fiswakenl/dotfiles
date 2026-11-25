@@ -151,6 +151,47 @@
   }
   const keys = (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); run() } }
 
+  // ── вживую: хвост записи идущего запуска GV ─────────────────────────────────
+  let tab = $state('lab') // lab — разбор отрезка, live — что прилетает прямо сейчас
+  let feed = $state({ rec: '', pos: 0, rows: [], draft: '' })
+  let feedEl = $state()
+  const hms = (ts) => new Date(ts * 1000).toLocaleTimeString('ru', { hour12: false })
+  // событие записи запуска → строка ленты: kind задаёт вид, text — что показать
+  function row(e) {
+    const t = hms(e.ts)
+    if (e.ev === 'stt.final') return { t, kind: 'final', label: 'кусок', text: e.text }
+    if (e.ev === 'turn.check') return { t, kind: e.verdict === 'complete' ? 'yes' : 'no', label: 'интонация ' + f(e.p),
+      text: e.verdict === 'complete' ? `договорил, ждём ${sec(e.wait)}` : `не договорил, ждём ${sec(e.wait)}` }
+    if (e.ev === 'route') return { t, kind: glue(e.p) ? 'join' : 'yes', label: 'продолжение ' + f(e.p),
+      text: `${e.pause != null ? 'пауза ' + sec(e.pause) + ' · ' : ''}${glue(e.p) ? 'склеил с №' + e.last : 'отдельное сообщение'}` }
+    if (e.ev === 'route.early') return { t, kind: glue(e.p) ? 'join' : 'dim', label: 'по началу ' + f(e.p), text: `«${e.text}»${glue(e.p) ? ' → остановить Claude' : ''}` }
+    if (e.ev === 'ask' || e.ev === 'quick') return { t, kind: 'msg', label: (e.ev === 'quick' ? '⚡ ' : '→ ') + '№' + e.id + (e.rewind ? ' вместо №' + e.rewind : ''), text: e.text }
+    if (e.ev === 'cut') return { t, kind: 'join', label: 'стоп', text: 'ход Claude над №' + e.id + ' остановлен' }
+    if (e.ev === 'gate.sent') return { t, kind: 'dim', label: 'в сокет', text: sec(e.s) + ' звука' }
+    if (e.ev === 'mic.start') return { t, kind: 'dim', label: 'запуск', text: 'распознаёт ' + (e.ears ?? 'deepgram') }
+    if (e.ev.endsWith('.error')) return { t, kind: 'bad', label: 'ошибка', text: e.error }
+    return null
+  }
+  async function poll() {
+    const r = await api('live?' + qs({ rec: feed.rec, pos: feed.pos })).catch(() => null)
+    if (!r) return
+    if (r.rec !== feed.rec) feed = { rec: r.rec, pos: 0, rows: [], draft: '' }
+    feed.pos = r.pos
+    for (const e of r.events) {
+      if (e.ev === 'stt.interim') { feed.draft = e.text; continue }
+      if (e.ev === 'stt.final') feed.draft = ''
+      const line = row(e)
+      if (line) feed.rows.push(line)
+    }
+    if (r.events.length && feedEl) requestAnimationFrame(() => feedEl.scrollTo(0, feedEl.scrollHeight))
+  }
+  $effect(() => {
+    if (tab !== 'live') return
+    poll()
+    const timer = setInterval(poll, 330)
+    return () => clearInterval(timer)
+  })
+
   $effect(() => { api('config').then((c) => {
     cfg = c
     load()
@@ -166,6 +207,11 @@
 {#if cfg}
   <header>
     <h1>GV devtools</h1>
+    <div class="seg"><button class:on={tab === 'lab'} onclick={() => (tab = 'lab')}>Разбор</button><button class:on={tab === 'live'} onclick={() => (tab = 'live')}>Вживую</button></div>
+    {#if tab === 'live'}
+      <span class="status">{feed.rec ? 'запись ' + feed.rec : 'записей нет'}</span>
+      <span class="grow"></span>
+    {:else}
     <select bind:value={rec}>{#each cfg.recs as r}<option>{r}</option>{/each}</select>
     <input bind:value={from} size="7" /><span class="dim">–</span><input bind:value={to} size="7" />
     <button onclick={load}>Загрузить</button>
@@ -188,9 +234,18 @@
       </div></span>
     <button class="ghost" onclick={() => play(0)}>▶ Отрезок</button>
     <button class="primary" onclick={run}>Прогнать ⌘↵</button>
+    {/if}
     <audio bind:this={player} src={'/api/audio?' + qs({ rec, from, to })} preload="auto"></audio>
   </header>
 
+  {#if tab === 'live'}
+    <div class="feed" bind:this={feedEl}>
+      {#each feed.rows as r}
+        <div class="line {r.kind}"><span class="time">{r.t}</span><span class="tag">{r.label}</span><span class="what">{r.text}</span></div>
+      {/each}
+      <div class="line draft"><span class="time"></span><span class="tag">слышу</span><span class="what">{feed.draft || '…'}</span></div>
+    </div>
+  {:else}
   <div class="grid">
     <aside>
       <div class="pane">
@@ -296,6 +351,7 @@
     </main>
   </div>
 {/if}
+{/if}
 
 <style>
   :global(:root) { color-scheme: dark; --bg: #212121; --deep: #171717; --hover: #2f2f2f; --chip: #333; --line: rgba(255, 255, 255, .1); --line2: rgba(255, 255, 255, .2);
@@ -320,6 +376,20 @@
   .primary:hover { opacity: .88 }
   .danger { color: #ff8a8a }
 
+  .feed { height: calc(100vh - 52px); overflow: auto; padding: 14px 24px 40px; box-sizing: border-box; font-size: 14px }
+  .line { display: grid; grid-template-columns: 70px 150px 1fr; gap: 12px; padding: 3px 0; align-items: baseline }
+  .line .time { color: var(--dim); font-size: 12px; font-variant-numeric: tabular-nums }
+  .line .tag { font-size: 12px; color: var(--dim) }
+  .line.final .what { color: var(--text) }
+  .line.dim .what { color: var(--dim) }
+  .line.yes .tag { color: #5fd39a }
+  .line.no .tag { color: var(--orange) }
+  .line.join .tag { color: #6cb6ff }
+  .line.bad .tag, .line.bad .what { color: #ff8a8a }
+  .line.msg { margin: 6px 0; padding: 8px 12px; margin-left: -12px; background: var(--deep); border: 1px solid var(--line); border-radius: 10px }
+  .line.msg .tag { color: var(--text); font-weight: 600 }
+  .line.draft { position: sticky; bottom: 0; background: var(--bg); padding: 10px 0; border-top: 1px solid var(--line); margin-top: 8px }
+  .line.draft .what { color: var(--dim); font-style: italic }
   .grid { display: grid; grid-template-columns: 340px 1fr }
   aside { position: sticky; top: 52px; height: calc(100vh - 52px); overflow: auto; border-right: 1px solid var(--line) }
   .pane { padding: 14px 16px; border-bottom: 1px solid var(--line) }

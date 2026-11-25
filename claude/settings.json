@@ -1,7 +1,24 @@
 {
   "env": {
-    "HTTPS_PROXY": "http://127.0.0.1:1080",
-    "NO_PROXY": "localhost,127.0.0.1,::1,.local"
+    "HTTPS_PROXY_BACKUP": "http://artur:arturpas@devml4dbs.duckdns.org:1081",
+    "HTTPS_PROXYQ": "http://127.0.0.1:1080",
+    "NO_PROXY": "localhost,127.0.0.1,::1,.local",
+    "ANTHROPIC_BASE_URL": "http://127.0.0.1:15721",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-haiku-5-5",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL_NAME": "Claude Haiku 5.5",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL_DESCRIPTION": "Modelflare · claude-haiku-5-5",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-5-5",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL_NAME": "Claude Sonnet 5.5",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL_DESCRIPTION": "Modelflare · claude-sonnet-5-5",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-5-5",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL_NAME": "Claude Opus 5.5",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL_DESCRIPTION": "Modelflare · claude-opus-5-5",
+    "ANTHROPIC_DEFAULT_FABLE_MODEL": "claude-fable-5-2",
+    "ANTHROPIC_DEFAULT_FABLE_MODEL_NAME": "Claude Fable 5.2",
+    "ANTHROPIC_DEFAULT_FABLE_MODEL_DESCRIPTION": "Modelflare · claude-fable-5-2",
+    "CLAUDE_CODE_SUBAGENT_MODEL": "claude-sonnet-5-5",
+    "ANTHROPIC_AUTH_TOKEN": "PROXY_MANAGED",
+    "CLAUDE_CODE_AUTO_MODE_SERVER": "0"
   },
   "permissions": {
     "allow": [
@@ -10,7 +27,6 @@
     ],
     "defaultMode": "auto"
   },
-  "model": "opus",
   "skillOverrides": {
     "explain": "off",
     "psy": "off",
@@ -73,6 +89,11 @@
   },
   "language": "Russian",
   "effortLevel": "high",
+  "modelSettings": {
+    "claude-opus-5": {
+      "effortLevel": "high"
+    }
+  },
   "pluginConfigs": {
     "cc@inline": {
       "options": {

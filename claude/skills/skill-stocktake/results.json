@@ -1,0 +1,125 @@
+{
+  "mode": "full",
+  "skills": {
+    "/Users/iykisoba/.claude/skills/call/SKILL.md": {
+      "path": "/Users/iykisoba/.claude/skills/call/SKILL.md",
+      "mtime": "2026-11-03T15:22:37Z",
+      "verdict": "Keep",
+      "reason": "см. отчёт сессии 2026-11-13"
+    },
+    "/Users/iykisoba/.claude/skills/chezmoi/SKILL.md": {
+      "path": "/Users/iykisoba/.claude/skills/chezmoi/SKILL.md",
+      "mtime": "2026-11-10T20:30:21Z",
+      "verdict": "Keep",
+      "reason": "см. отчёт сессии 2026-11-13"
+    },
+    "/Users/iykisoba/.claude/skills/msg/SKILL.md": {
+      "path": "/Users/iykisoba/.claude/skills/msg/SKILL.md",
+      "mtime": "2026-10-20T13:34:45Z",
+      "verdict": "Keep",
+      "reason": "см. отчёт сессии 2026-11-13"
+    },
+    "/Users/iykisoba/.claude/skills/next/SKILL.md": {
+      "path": "/Users/iykisoba/.claude/skills/next/SKILL.md",
+      "mtime": "2026-10-20T22:30:49Z",
+      "verdict": "Keep",
+      "reason": "см. отчёт сессии 2026-11-13"
+    },
+    "/Users/iykisoba/.claude/skills/notes/SKILL.md": {
+      "path": "/Users/iykisoba/.claude/skills/notes/SKILL.md",
+      "mtime": "2026-09-13T19:40:50Z",
+      "verdict": "Improve",
+      "reason": "см. отчёт сессии 2026-11-13"
+    },
+    "/Users/iykisoba/.claude/skills/ponyal/SKILL.md": {
+      "path": "/Users/iykisoba/.claude/skills/ponyal/SKILL.md",
+      "mtime": "2026-11-03T15:22:37Z",
+      "verdict": "Keep",
+      "reason": "см. отчёт сессии 2026-11-13"
+    },
+    "/Users/iykisoba/.claude/skills/push/SKILL.md": {
+      "path": "/Users/iykisoba/.claude/skills/push/SKILL.md",
+      "mtime": "2026-08-30T10:27:19Z",
+      "verdict": "Improve",
+      "reason": "см. отчёт сессии 2026-11-13"
+    },
+    "/Users/iykisoba/.claude/skills/scheme/SKILL.md": {
+      "path": "/Users/iykisoba/.claude/skills/scheme/SKILL.md",
+      "mtime": "2026-11-03T14:52:08Z",
+      "verdict": "Improve",
+      "reason": "см. отчёт сессии 2026-11-13"
+    },
+    "/Users/iykisoba/.claude/skills/commit/SKILL.md": {
+      "path": "/Users/iykisoba/.claude/skills/commit/SKILL.md",
+      "mtime": "2026-08-30T09:09:19Z",
+      "verdict": "Improve",
+      "reason": "см. отчёт сессии 2026-11-13"
+    },
+    "/Users/iykisoba/.claude/skills/dvc/SKILL.md": {
+      "path": "/Users/iykisoba/.claude/skills/dvc/SKILL.md",
+      "mtime": "2026-11-07T12:53:19Z",
+      "verdict": "Improve",
+      "reason": "см. отчёт сессии 2026-11-13"
+    },
+    "/Users/iykisoba/.claude/skills/yt/SKILL.md": {
+      "path": "/Users/iykisoba/.claude/skills/yt/SKILL.md",
+      "mtime": "2026-08-30T09:39:14Z",
+      "verdict": "Keep",
+      "reason": "см. отчёт сессии 2026-11-13"
+    },
+    "/Users/iykisoba/.claude/skills/excalidraw/SKILL.md": {
+      "path": "/Users/iykisoba/.claude/skills/excalidraw/SKILL.md",
+      "mtime": "2026-11-07T17:41:36Z",
+      "verdict": "Keep",
+      "reason": "см. отчёт сессии 2026-11-13"
+    },
+    "/Users/iykisoba/.claude/skills/hl/SKILL.md": {
+      "path": "/Users/iykisoba/.claude/skills/hl/SKILL.md",
+      "mtime": "2026-11-07T13:06:12Z",
+      "verdict": "Improve",
+      "reason": "см. отчёт сессии 2026-11-13"
+    },
+    "/Users/iykisoba/.claude/skills/lm/SKILL.md": {
+      "path": "/Users/iykisoba/.claude/skills/lm/SKILL.md",
+      "mtime": "2026-09-26T22:07:31Z",
+      "verdict": "Improve",
+      "reason": "см. отчёт сессии 2026-11-13"
+    },
+    "/Users/iykisoba/.claude/skills/minimalist/SKILL.md": {
+      "path": "/Users/iykisoba/.claude/skills/minimalist/SKILL.md",
+      "mtime": "2026-11-04T16:16:39Z",
+      "verdict": "Keep",
+      "reason": "см. отчёт сессии 2026-11-13"
+    },
+    "/Users/iykisoba/.claude/skills/skill-stocktake/SKILL.md": {
+      "path": "/Users/iykisoba/.claude/skills/skill-stocktake/SKILL.md",
+      "mtime": "2026-11-13T00:43:34Z",
+      "verdict": "Improve",
+      "reason": "см. отчёт сессии 2026-11-13"
+    },
+    "/Users/iykisoba/.claude/skills/continuous-learning-v2/SKILL.md": {
+      "path": "/Users/iykisoba/.claude/skills/continuous-learning-v2/SKILL.md",
+      "mtime": "2026-11-13T00:43:34Z",
+      "verdict": "Retire",
+      "reason": "см. отчёт сессии 2026-11-13"
+    },
+    "/Users/iykisoba/.claude/skills/mle-workflow/SKILL.md": {
+      "path": "/Users/iykisoba/.claude/skills/mle-workflow/SKILL.md",
+      "mtime": "2026-11-13T00:43:34Z",
+      "verdict": "Improve",
+      "reason": "см. отчёт сессии 2026-11-13"
+    },
+    "/Users/iykisoba/Documents/store/dnk/.claude/skills/vypiski/SKILL.md": {
+      "path": "/Users/iykisoba/Documents/store/dnk/.claude/skills/vypiski/SKILL.md",
+      "mtime": "2026-10-10T09:36:35Z",
+      "verdict": "Improve",
+      "reason": "см. отчёт сессии 2026-11-13"
+    }
+  },
+  "batch_progress": {
+    "total": 47,
+    "evaluated": 19,
+    "status": "in_progress"
+  },
+  "evaluated_at": "2026-11-13T00:47:51Z"
+}

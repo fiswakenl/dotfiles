@@ -19,3 +19,6 @@ plugins=(git zoxide)  # zoxide: z ПАПКА — прыжок в частую п
 #   30-iterm.zsh    — iTerm colors by directory
 source "$ZSH/oh-my-zsh.sh"
 
+
+# Hermes Agent command
+case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac

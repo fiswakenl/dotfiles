@@ -35,6 +35,29 @@ const LOG_KEEP = 500;
 const waiting = new Map<string, string>();
 
 export function register(on, options) {
+  on("session.start", async ($, e, next) => {
+    await $.tool.register({
+      name: "suggest_draft",
+      description: "По просьбе пользователя вставить одну видимую строку в пустое поле ввода. Не отправляет текст и не запускает команды.",
+      inputSchema: { type: "object", properties: { text: { type: "string", minLength: 1 } }, required: ["text"], additionalProperties: false },
+    });
+    return next(e);
+  });
+
+  on("tool.run", { tool: "mcp__cc__suggest_draft" }, async ($, e) => {
+    const text = e.text;
+    if (typeof text !== "string" || !text.trim() || /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(text))
+      return { deny: "Нужна одна видимая строка без управляющих символов." };
+    if ((await $.prompt.read()).text !== "") return { deny: "В поле уже есть черновик." };
+    // Режим Bash включает набранный человеком ! в начале строки, а не $.prompt.fill.
+    const shell = text.startsWith("!");
+    const draft = shell ? text.slice(1) : text;
+    if (!draft.trim()) return { deny: "После ! нужна команда." };
+    const { isFilled, refusal } = await $.prompt.fill({ text: draft, mode: "insert", ...(shell ? { cursor: 0 } : {}) });
+    return isFilled ? { result: shell ? "Команда вставлена без !. В обычном поле нажми !, чтобы включить Bash; в красном поле это не нужно. Enter не нажат." : "Черновик вставлен, Enter не нажат." }
+      : { deny: `Вставка не подтверждена: ${refusal ?? "отказ"}.` };
+  });
+
   on("prompt.submit", async ($, e, next) => {
     if (!e.text.trim() || !TYPED.includes(e.origin.kind)) return next(e);
     if (options.mode !== "auto") return next(e);
