@@ -29,11 +29,6 @@ services:
   proxy-work-http:
     run: exec gost -L http://127.0.0.1:1082 -F socks5://127.0.0.1:1081
     always: true
-  tunnel-kbju:
-    run: exec /usr/bin/ssh -NT -o BatchMode=yes -o ServerAliveCountMax=2 -o ConnectionAttempts=1 -o ExitOnForwardFailure=yes -o ServerAliveInterval=3 -o ConnectTimeout=10 -R 127.0.0.1:8782:127.0.0.1:2256 dnk
-    network: true
-    throttle: 2
-    always: true
   tunnel-embed:   # bge-m3 и реранкер мака (sufler-embed :8771) → сервер 127.0.0.1:8771 — офлайн-конвейер sufler
     run: exec /usr/bin/ssh -NT -o BatchMode=yes -o ServerAliveCountMax=2 -o ConnectionAttempts=1 -o ExitOnForwardFailure=yes -o ServerAliveInterval=3 -o ConnectTimeout=10 -R 127.0.0.1:8771:127.0.0.1:8771 dnk
     network: true
